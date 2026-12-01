@@ -239,6 +239,7 @@ svg[data-input]{touch-action:none;cursor:crosshair}
 .kpg button:active,.kpb button:active,.kpm button:active{background:#2A2A2A}
 .kpb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpb button{min-height:56px}.kpb button b{font-size:18px;font-weight:600}
 .kpb .w2{grid-column:1/-1}.kpb .dim{opacity:.55}
+.kpg button{position:relative}.kpos{position:absolute;top:5px;left:7px;font-style:normal;font-size:11px;line-height:1;color:#8C8C8C;font-weight:500}
 .kpg .oth{background:transparent;color:var(--sub);box-shadow:inset 0 0 0 1.5px #2A2A2A!important}
 .kbh{display:none;margin:4px 0 0;font-size:12px;color:var(--sub);text-align:center}
 @media (pointer:fine) and (min-width:900px){.kbh{display:block}}
@@ -1742,6 +1743,7 @@ V.set = () => {
   } else {
     rows = `<div class="row"><span class="lb">ゲーム</span><span class="val">カウントアップ</span></div><div class="row"><span class="lb">ラウンド</span><span class="val">8ラウンド</span></div>`;
   }
+  if (!std) rows += `<div class="row"><span class="lb">入力<small class="hint">${prefs.inputStd === 'keypad' ? '得点の数字を押す（キーの左上は盤の数字）' : '刺さった場所をタップ'}</small></span>${tgs(prefs.inputStd, [['board', 'ボード'], ['keypad', 'テンキー']], 'setP', 'inputStd')}</div>`;
   const pl = g === 'practice' ? `<div class="row"><span class="pl"><span class="lb">P1</span>${avatar(pName(prefs.cuId), PC[0])}<span class="pn">${esc(pName(prefs.cuId))}</span></span><button class="gh" data-act="pickPlayer" data-v="cu">変更 ›</button></div>`
     : playerRow(0, prefs.p1Id) + playerRow(1, prefs.p2Id);
   const primary = app.fixed ? 'この配置で始める' : std ? (g === 'practice' ? 'カウントアップを始める' : corkOn(g) ? 'コークへ' : '先攻を決める') : tour ? '大会配置を表示' : '配置を抽選';
@@ -1833,21 +1835,23 @@ const kpToggle = () => `<div class="kpt">${tgs(prefs.inputStd, [['board', 'ボ�
 function keypad(off) {
   const m = app.kpM || 1, leg = curLeg(), cr = leg && leg.game === 'cricket';
   const fat = !cr && app.match.cfg && app.match.cfg.bull === 'fat', dis = off ? ' disabled' : '';
-  const key = n => `<button data-act="kpN" data-v="${n}"${dis}><b>${n}</b>${m > 1 ? `<small><span class="pf">${MUL[m]}${n}・</span>${n * m}点</small>` : ''}</button>`;
+  const rnd = !isStd(app.match), L = app.match.layout;
+  const pos = n => rnd ? `<i class="kpos">盤${E.STANDARD[L.indexOf(n)]}</i>` : ''; // ランダム配置：その得点が盤のどの数字の場所か
+  const key = n => `<button data-act="kpN" data-v="${n}"${dis}>${pos(n)}<b>${n}</b>${m > 1 ? `<small><span class="pf">${MUL[m]}${n}・</span>${n * m}点</small>` : ''}</button>`;
   const nums = cr ? [20, 19, 18, 17, 16, 15] : Array.from({ length: 20 }, (_, i) => i + 1);
   const bull = cr ? `<button data-act="kpBull" data-v="${m === 1 ? 1 : 2}"${m === 3 || off ? ' disabled' : ''}><b>BULL</b>${m === 2 ? '<small>インナー・2マーク</small>' : ''}</button><button class="oth" data-act="kpOther"${dis}>その他</button>`
     : fat ? `<button class="w2" data-act="kpBull" data-v="2"${dis}><b>BULL 50</b></button>`
     : `<button data-act="kpBull" data-v="1"${dis}${m === 2 ? ' class="dim"' : ''}><b>BULL 25</b></button><button data-act="kpBull" data-v="2"${dis}><b>BULL 50</b></button>`;
   return `<div class="kp${m > 1 ? ' mx' : ''}${cr ? ' cr' : ''}">
-    <div class="kph"><span class="lb">${off ? '確定待ち' : app.kpBuf ? `入力中 <b class="n kbuf">${app.kpBuf}</b>` : m > 1 ? `${m === 2 ? 'ダブル' : 'トリプル'}を選択中<span class="long">・1本ごとにシングルへ戻ります</span>` : '倍率 → 数字の順に押す'}</span>${tgs(prefs.inputStd, [['board', 'ボード'], ['keypad', 'テンキー']], 'inputStd')}</div>
+    <div class="kph"><span class="lb">${off ? '確定待ち' : app.kpBuf ? `入力中 <b class="n kbuf">${app.kpBuf}</b>` : m > 1 ? `${m === 2 ? 'ダブル' : 'トリプル'}を選択中<span class="long">・1本ごとにシングルへ戻ります</span>` : (rnd ? '倍率 → 得点の数字（左上は盤の数字）' : '倍率 → 数字の順に押す')}</span>${tgs(prefs.inputStd, [['board', 'ボード'], ['keypad', 'テンキー']], 'inputStd')}</div>
     <div class="kpm">${[[1, 'シングル'], [2, 'ダブル'], [3, 'トリプル']].map(([v, l]) => `<button class="${m === v ? 'on' : ''}" data-act="kpM" data-v="${v}"${dis}>${l}</button>`).join('')}</div>
     <div class="kpg n${cr ? ' c' : ''}">${nums.map(key).join('')}${cr ? bull : ''}</div>
     ${cr ? '' : `<div class="kpb n">${bull}</div>`}
     <p class="kbh">キーボード：数字・S / D / T・B（ブル）・M（MISS）・Enter（確定）・Backspace（取り消し）</p></div>`;
 }
 function boardOrKeypad(m, opts) {
-  if (isStd(m) && prefs.inputStd === 'keypad') return keypad(!opts.input);
-  return boardSVG(m.layout, opts) + (isStd(m) ? kpToggle() : '');
+  if (prefs.inputStd === 'keypad') return keypad(!opts.input);
+  return boardSVG(m.layout, opts) + kpToggle();
 }
 function ctlRow(ended, nDarts, extra) {
   const auto = '';
@@ -2586,7 +2590,7 @@ document.addEventListener('input', e => {
 // PCのキーボードでテンキー入力
 let kbT = null;
 function kbActive() {
-  return app.screen === 'match' && ['play', 'cu'].includes(app.phase) && app.match && isStd(app.match) && prefs.inputStd === 'keypad' && !app.ov && !app.fs && !app.pick;
+  return app.screen === 'match' && ['play', 'cu'].includes(app.phase) && app.match && prefs.inputStd === 'keypad' && !app.ov && !app.fs && !app.pick;
 }
 function kbCommit() {
   clearTimeout(kbT); const n = +app.kpBuf; app.kpBuf = '';
