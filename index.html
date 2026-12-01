@@ -1426,11 +1426,12 @@ const store = {
   del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} }
 };
 const K_PREFS = 'rld.prefs', K_CUR = 'rld.current', K_HIST = 'rld.history', K_PLAYERS = 'rld.players';
-const DEF = { layoutKind: 'random', p1Id: 'p_1', p2Id: 'p_2', cuId: 'p_1', mode: 'free', tourCode: '', tourNo: 1,
+const DEF = { layoutKind: 'standard', p1Id: 'p_1', p2Id: 'p_2', cuId: 'p_1', mode: 'free', tourCode: '', tourNo: 1,
   format: 'bo5', start: 501, out: 'double', limitMode: 'cork', finalMode: 'recork', practiceDarts: 6, cork: 'on',
   x01: { start: 501, out: 'double', limitMode: 'cork', practiceDarts: 6, cork: 'on' }, cr: { practiceDarts: 6, cork: 'on' },
   autoSec: 3, bull: 'separate', avgMode: 'PPR', sound: true, ringMode: 'sdt', inputStd: 'board' };
 let prefs = Object.assign({}, DEF, store.get(K_PREFS, {}));
+prefs.layoutKind = 'standard'; // 起動したときは毎回「通常配置」から始める（途中で切り替えた分はその間だけ有効）
 prefs.x01 = Object.assign({}, DEF.x01, prefs.x01); prefs.cr = Object.assign({}, DEF.cr, prefs.cr);
 const PALETTE = ['#F28C28', '#2BB8D9', '#B17CF0', '#8FD18A', '#F2D24B', '#F27CB1', '#A8B8C8'];
 let players = store.get(K_PLAYERS, null);
