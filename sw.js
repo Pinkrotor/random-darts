@@ -1,6 +1,6 @@
 // ランダム配置ダーツ：オフライン用のキャッシュ
 // 中身が変わるたびに VERSION が変わり、次に開いたときに新しい版へ入れ替わる
-const VERSION = '3293e6b33c';
+const VERSION = '3bd9cf154e';
 const CACHE = 'rld-' + VERSION;
 const FONT_CACHE = 'rld-fonts';
 const APP = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
@@ -27,7 +27,18 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
-  // アプリ本体：キャッシュを先に使う（ページを開くときは index.html を返す）
-  const key = req.mode === 'navigate' ? './index.html' : req;
-  e.respondWith(caches.match(key, { ignoreSearch: true }).then(hit => hit || fetch(req)));
+  // ページ本体：つながるときは最新を取りに行き（3秒まで）、だめならキャッシュ。更新がすぐ反映される
+  if (req.mode === 'navigate') {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      try {
+        const r = await Promise.race([fetch(req, { cache: 'no-store' }), new Promise((_, ng) => setTimeout(() => ng(0), 3000))]);
+        if (r.ok) { c.put('./index.html', r.clone()); return r; }
+      } catch (er) {}
+      return (await c.match('./index.html')) || (await caches.match('./index.html')) || fetch(req);
+    })());
+    return;
+  }
+  // アイコンなど：キャッシュを先に使う
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req)));
 });
