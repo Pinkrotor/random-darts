@@ -1,6 +1,6 @@
 // ランダム配置ダーツ：オフライン用のキャッシュ
 // 中身が変わるたびに VERSION が変わり、次に開いたときに新しい版へ入れ替わる
-const VERSION = 'dc2582a325';
+const VERSION = '3293e6b33c';
 const CACHE = 'rld-' + VERSION;
 const FONT_CACHE = 'rld-fonts';
 const APP = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
