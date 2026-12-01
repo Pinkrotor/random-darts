@@ -32,6 +32,8 @@ if ('serviceWorker' in navigator && window.isSecureContext && /^https?:/.test(lo
   --gm:#D3202C;--gx:#2A43C4;--gc:#161616;--gp:#EFEFEF;--cond:'Barlow Condensed','Barlow','Noto Sans JP',sans-serif}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+/* 画面の高さ：切り欠き・ホームバーの余白（body の padding）を引いた分。これでぴったり収まり縦にスクロールしない */
+:root{--vh:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 html,body{margin:0;background:var(--bg);color:var(--ink);overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font:15px/1.5 'Noto Sans JP',system-ui,-apple-system,"Hiragino Sans",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -84,7 +86,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line);color:var(--ink
 .g-cr{background-color:var(--gc);color:#fff;background-image:radial-gradient(rgba(255,255,255,.07) 1.1px,transparent 1.5px);box-shadow:inset 0 0 0 1px #2A2A2A}
 .g-pr{background-color:var(--gp);color:#0B0B0B;background-image:radial-gradient(rgba(0,0,0,.1) 1.1px,transparent 1.5px)}
 /* 縦スクリーン */
-.scr{min-height:100dvh;display:flex;flex-direction:column;padding:24px;max-width:620px;margin:0 auto}
+.scr{min-height:var(--vh);display:flex;flex-direction:column;padding:24px;max-width:620px;margin:0 auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:8px}
 .top .hr,.g-head .hr{display:flex;align-items:center;gap:6px}
 .q2{font-size:17px;margin:14px 0 10px}
@@ -92,7 +94,7 @@ textarea{width:100%;background:#000;border:1px solid var(--line);color:var(--ink
 .winl{display:flex;align-items:center;justify-content:center;font-size:16px;margin:16px 0 0}
 .wins{font-family:var(--cond);font-weight:700;font-size:26px;letter-spacing:.04em;text-align:center;margin:18px 0 0}
 /* ホーム */
-.home{min-height:100dvh;padding:22px 24px 24px;max-width:620px;margin:0 auto;display:flex;flex-direction:column}
+.home{min-height:var(--vh);padding:22px 24px 24px;max-width:620px;margin:0 auto;display:flex;flex-direction:column}
 .htop{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;margin-bottom:14px}
 .htop .hr{justify-self:end;display:flex;gap:8px;grid-column:2;grid-row:1}
 .ob{white-space:nowrap}.htop .ic{justify-self:start;margin-left:-8px}
@@ -151,7 +153,7 @@ svg[data-input]{touch-action:none;cursor:crosshair}
 .redraw{flex-direction:column;width:100%;color:#C8C8C8;margin-bottom:8px;min-height:56px}
 .redraw small{font-size:11px;color:var(--sub)}
 /* ゲーム画面 */
-.game{display:grid;height:100dvh;padding:18px 20px;column-gap:28px;
+.game{display:grid;height:var(--vh);padding:18px 20px;column-gap:28px;
   grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto minmax(200px,1fr) auto auto;
   grid-template-areas:"head" "score" "marks" "round" "arr" "board" "log" "ctl"}
 .g-l,.g-r{display:contents}
@@ -286,7 +288,7 @@ svg[data-input]{touch-action:none;cursor:crosshair}
 .arr-b{width:min(100%,360px);margin:0 auto}.arr-b .board{height:auto;aspect-ratio:1}
 /* アレンジ表（iPad横・PC）：左に表、右に大きなボード */
 @media (min-height:501px) and (min-aspect-ratio:5/4){
-  .scr.col.arr{max-width:1440px;height:100dvh;display:grid;grid-template-columns:minmax(320px,1fr) min(calc(100dvh - 80px),52vw);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:56px;padding:32px 40px}
+  .scr.col.arr{max-width:1440px;height:var(--vh);display:grid;grid-template-columns:minmax(320px,1fr) min(calc(var(--vh) - 80px),52vw);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:56px;padding:32px 40px}
   .arr>.top,.arr>.hh,.arr>.tabs{grid-column:1}
   .arr-g{display:contents}.arr-l{grid-column:1;grid-row:4;overflow:auto}
   .arr-b{grid-column:2;grid-row:1/5;width:100%;align-self:center;margin:0}
@@ -353,7 +355,7 @@ svg[data-input]{touch-action:none;cursor:crosshair}
 }
 /* ---- スマホ横（高さ500px以下）：左にボード、右にパネル ---- */
 @media (orientation:landscape) and (max-height:500px){
-  .game{padding:10px 18px 10px 10px;column-gap:20px;grid-template-columns:calc(100dvh - 20px) minmax(0,1fr);
+  .game{padding:10px 18px 10px 10px;column-gap:20px;grid-template-columns:calc(var(--vh) - 20px) minmax(0,1fr);
     grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;
     grid-template-areas:"board head" "board score" "board marks" "board round" "board arr" "board ." "board ctl"}
   .g-board{margin:0}.g-head{min-height:34px}.g-head .ht{font-size:14px}
@@ -368,15 +370,15 @@ svg[data-input]{touch-action:none;cursor:crosshair}
   .home{max-width:none;padding:14px 24px}
   .htop{grid-template-columns:auto 1fr auto}.htop .pill{grid-column:2;grid-row:1}.htop .hr{grid-column:3}
   .hgrid{grid-template-columns:1fr 1fr 1.25fr;grid-template-rows:1fr 1fr}
-  .gcard{min-height:0;height:calc((100dvh - 106px)/2)}.gt{font-size:30px}
+  .gcard{min-height:0;height:calc((var(--vh) - 106px)/2)}.gt{font-size:30px}
   .hrows{grid-column:3;grid-row:1/3;margin:0;gap:6px;min-height:0}.hrow2{min-height:0;flex:1;padding:6px 14px;border-radius:12px}.hrow2 b{font-size:15px}.hrow2 span{font-size:11px;line-height:1.3}
-  .lay{max-width:none;display:grid;grid-template-columns:calc(100dvh - 20px) minmax(0,1fr);gap:24px;padding:10px 20px 10px 10px}
+  .lay{max-width:none;display:grid;grid-template-columns:calc(var(--vh) - 20px) minmax(0,1fr);gap:24px;padding:10px 20px 10px 10px}
   .lay-board{width:100%}.lay-side{display:flex;flex-direction:column;min-height:0}.lay .top{order:0}.lay-board{order:0}
   .scr.col,.res,.setup{max-width:760px}
 }
 /* ---- iPad（横）：左に大きなボード、右にパネル ---- */
 @media (min-height:501px) and (min-aspect-ratio:5/4) and (max-width:1279px){
-  .game{padding:24px 28px;column-gap:32px;grid-template-columns:min(calc(100dvh - 48px),calc(100vw - 440px)) minmax(340px,1fr);
+  .game{padding:24px 28px;column-gap:32px;grid-template-columns:min(calc(var(--vh) - 48px),calc(100vw - 440px)) minmax(340px,1fr);
     grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;
     grid-template-areas:"board head" "board score" "board marks" "board round" "board arr" "board log" "board ctl"}
   .g-board{margin:0}.g-log{display:block;margin-top:14px}
@@ -387,11 +389,11 @@ svg[data-input]{touch-action:none;cursor:crosshair}
   .gcard{min-height:0}.gt{font-size:56px}
   .hrows{grid-column:3;grid-row:1/3;margin:0;gap:16px}.hrow2{flex:1}
   .lay,.res,.setup{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,460px);gap:40px;padding:32px 40px}
-  .lay-board{width:min(100%,calc(100dvh - 64px));align-self:center}.lay-side{display:flex;flex-direction:column}.lay .top{order:0}.lay-board{order:0}
+  .lay-board{width:min(100%,calc(var(--vh) - 64px));align-self:center}.lay-side{display:flex;flex-direction:column}.lay .top{order:0}.lay-board{order:0}
 }
 /* ---- PC（幅1280px以上）：3列 ---- */
 @media (min-width:1280px) and (min-height:501px){
-  .game{padding:28px 44px;column-gap:48px;grid-template-columns:minmax(280px,1fr) min(calc(100dvh - 56px),calc(100vw - 820px)) minmax(300px,1fr);
+  .game{padding:28px 44px;column-gap:48px;grid-template-columns:minmax(280px,1fr) min(calc(var(--vh) - 56px),calc(100vw - 820px)) minmax(300px,1fr);
     grid-template-rows:minmax(0,1fr);grid-template-areas:"l board r"}
   .g-l,.g-r{display:flex;flex-direction:column;min-height:0}.g-l{grid-area:l}.g-r{grid-area:r}
   .g-board{margin:0}.g-rl{display:block;padding-top:14px}.g-round{margin-top:0}
@@ -407,7 +409,7 @@ svg[data-input]{touch-action:none;cursor:crosshair}
   .gcard{min-height:0}.gt{font-size:64px}
   .hrows{grid-column:3;grid-row:1/3;margin:0;gap:18px}.hrow2{flex:1;padding:16px}
   .lay,.res{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,580px);gap:60px;padding:40px 44px}
-  .lay-board{width:min(100%,calc(100dvh - 80px));align-self:center}.lay-side{display:flex;flex-direction:column}.lay .top{order:0}.lay-board{order:0}
+  .lay-board{width:min(100%,calc(var(--vh) - 80px));align-self:center}.lay-side{display:flex;flex-direction:column}.lay .top{order:0}.lay-board{order:0}
   .scr.col{max-width:760px}
 }
 @media (min-width:900px){
@@ -1439,19 +1441,29 @@ if (!players || !players.length) { // 初回：以前の名前を引き継ぐ
 const savePrefs = () => store.set(K_PREFS, prefs);
 
 const Snd = (() => {
-  let ctx = null, master = null, nbuf = null;
+  let ctx = null, master = null, nbuf = null, unlocked = false;
   function init() {
     try {
       if (!ctx) {
+        // iPhone/iPad：消音モードでも効果音を鳴らす（Safari の Audio Session API。ない環境では何もしない）
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
         const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
         ctx = new AC(); master = ctx.createGain(); master.gain.value = .55; master.connect(ctx.destination);
         nbuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .3), ctx.sampleRate);
         const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       }
       if (ctx.state !== 'running') ctx.resume().catch(() => {});
+      if (!unlocked) { // iOS：タップの中で無音を1回鳴らすと、以後の音が出るようになる
+        const b = ctx.createBufferSource(); b.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); b.connect(ctx.destination); b.start(0);
+        if (ctx.state === 'running') unlocked = true;
+      }
     } catch (e) { ctx = null; }
     return ctx;
   }
+  // iOS は pointerdown では音の許可が出ないので、指を離したとき（touchend / pointerup / click）にも準備する
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(t => addEventListener(t, () => init(), { capture: true, passive: true }));
+  // アプリを裏から戻したとき止まっている音を再開
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); });
   function tone(f, at, dur, o = {}) {
     const t0 = ctx.currentTime + at, os = ctx.createOscillator(), g = ctx.createGain();
     os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t0);
